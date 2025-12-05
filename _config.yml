@@ -1,156 +1,418 @@
-#------------------------------------------------------------
-# Values for this workshop.
-#------------------------------------------------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI for Mechanism Design & Strategic Decision Making | ICLR 2026</title>
+    
+    <!-- React and ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 
-# More detailed instructions are available at:
-# https://carpentries.github.io/workshop-template/customization/index.html
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .nav-item.active { border-bottom: 2px solid #2563eb; color: #1e3a8a; }
+        .smooth-scroll { scroll-behavior: smooth; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 smooth-scroll">
+    <div id="root"></div>
 
-# Which carpentry is this ("swc", "dc", "lc", or "cp")?
-# swc: Software Carpentry
-#  dc: Data Carpentry
-#  lc: Library Carpentry
-#  cp: Carpentries (to use for instructor training for instance)
-#  incubator: for workshops teaching a lesson in The Carpentries Incubator
-# Note that for regular workshops, you should use:
-#  https://github.com/carpentries/workshop-template
-# and for instructor training events you should use:
-#  https://github.com/carpentries/training-template
-# When setting this field to "incubator", please uncomment the
-# incubator_lesson_site, incubator_pre_survey, and incubator_post_survey
-# lines further down this file and add the URL to the relevant lesson site.
-carpentry: "swc"
+    <script type="text/babel">
+        const { useState, useEffect } = React;
 
-# This option is currently only needed for
-# Data Carpentry and Software Carpentry workshops.
-# The value of the variable will be ignored for Library Carpentry
-# workshops.
-# Possible values are:
-# dc-astronomy:     for Data Carpentry Astronomy
-# dc-ecology:       for Data Carpentry Ecology
-# dc-genomics:      for Data Carpentry Genomics
-# dc-socsci:        for Data Carpentry Social Sciences
-# dc-geospatial:    for Data Carpentry Geospatial
-# dc-image:         for Data Carpentry Image Processing
-# swc-inflammation: for Software Carpentry based on the inflammation dataset
-# swc-gapminder:    for Software Carpentry based on the Gapminder dataset
-curriculum: "FIXME"
+        // Icons components (Inline SVGs for reliability)
+        const CalendarIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>;
+        const MapPinIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>;
+        const MenuIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>;
+        const XIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>;
+        const ChevronRight = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>;
 
-# If there is both an R and python official version of a curriculum
-# (as listed on https://software-carpentry.org/lessons/ and
-# https://datacarpentry.org/lessons/), change the
-# value of the variable below ("flavor") to get the schedule and installation
-# instructions updated accordingly (valid values are 'r' or 'python').
-# Note: this is only for Data Carpentry and SWC at this time.
-flavor: "FIXME"
+        // Data based on your LaTeX proposal
+        // TODO: Replace 'image' placeholder URLs with your local file paths (e.g., './photos/niklas.jpg')
+        const speakers = [
+            { name: "Niklas Karlsson", affiliation: "Amazon", bio: "Senior Principal Research Scientist at Amazon Advertising. IEEE Fellow. 50+ patents in robotics and online advertising.", image: "https://via.placeholder.com/150?text=NK" },
+            { name: "Tuomas Sandholm", affiliation: "CMU", bio: "Angel Jordan University Professor of CS. Founder of Electronic Marketplaces Lab. IJCAI John McCarthy Award winner.", image: "https://via.placeholder.com/150?text=TS" },
+            { name: "Vijay Virkumar Vazirani", affiliation: "UC Irvine", bio: "Distinguished Professor of CS. Author of the seminal textbook 'Approximation Algorithms'. ACM and AAAS Fellow.", image: "https://via.placeholder.com/150?text=VV" },
+            { name: "Zhenzhe Zheng", affiliation: "SJTU", bio: "Professor of CS at Shanghai Jiao Tong University. Program chair for KDD, IJCAI, and AAAI.", image: "https://via.placeholder.com/150?text=ZZ" },
+            { name: "Song Zuo", affiliation: "Google Research", bio: "Research Scientist specializing in Auction/Mechanism Design. WWW 2024 Best Paper Award winner.", image: "https://via.placeholder.com/150?text=SZ" }
+        ];
 
-# If the workshop will be a lesson pilot (for a new official lesson or
-# a lesson in The Carpentries Incubator), set pilot to "true"
-pilot: false
+        // TODO: Replace 'image' placeholder URLs with your local file paths
+        const organizers = [
+            { name: "Xiaotie Deng", affiliation: "Peking University", email: "xiaotie@pku.edu.cn", role: "Chair Professor", image: "https://via.placeholder.com/150?text=XD" },
+            { name: "Jian Xu", affiliation: "Alibaba Group", email: "xiyu.xj@alibaba-inc.com", role: "Chief Algorithm Architect", image: "https://via.placeholder.com/150?text=JX" },
+            { name: "Fabrizio Silvestri", affiliation: "University of Rome", email: "fsilvestri@diag.uniroma1.it", role: "Professor", image: "https://via.placeholder.com/150?text=FS" },
+            { name: "Alireza Fallah", affiliation: "Rice University", email: "afallah@rice.com", role: "Assistant Professor", image: "https://via.placeholder.com/150?text=AF" },
+            { name: "Yurong Chen", affiliation: "INRIA Paris", email: "yurong.chen@inria.fr", role: "Postdoc", image: "https://via.placeholder.com/150?text=YC" },
+            { name: "Brian Hu Zhang", affiliation: "MIT", email: "zhangbh@csail.mit.edu", role: "Postdoc", image: "https://via.placeholder.com/150?text=BZ" },
+            { name: "Haoran Sun", affiliation: "Peking University", email: "sunhaoran0301@stu.pku.edu.cn", role: "PhD Student", image: "https://via.placeholder.com/150?text=HS" }
+        ];
 
-# Overall title for the Workshop.
-# This variable is used to (optionally) add a title in the "jumbotron"
-# (the grey box at the top of the page), and to the extra pages.
-# Most workshops don't use extra pages. More information about extra
-# pages are included in the README:
-# https://github.com/carpentries/workshop-template#creating-extra-pages
-title: "Workshop Title"
+        const pcMembers = [
+            "Dirk Bergemann (Yale)", "Zhiyi Huang (HKU)", "David C. Parkes (Harvard)", "Alex Smolin (TSE)", 
+            "Yiding Feng (HKUST)", "Hanrui Zhang (CUHK)", "Ningyuan Li (PKU)", "Dagui Chen (Alibaba)",
+            "Xuanzhi Xia (Tsinghua)", "Yutong Yin (Northwestern)", "Weiran Shen (RUC)", "Jason Hartline (Northwestern)",
+            "Fan Yao (UNC)", "Yuwei Cheng (UChicago)", "Yixin Tao (SUFE)", "Yifeng Teng (Google)", 
+            "Dengji Zhao (ShanghaiTech)", "Zhilin Zhang (Alibaba)", "Zhijian Duan (Independent)", "Chuan Yu (Alibaba)",
+            "Zihe Wang (RUC)", "Jibang Wu (UChicago)", "Nikhil R Devanur (Amazon)"
+        ];
 
-#------------------------------------------------------------
-# Incubator workshop settings (only relevant for workshops teaching a lesson
-# in The Carpentries Incubator).
-#
-# For an Incubator workshop, uncomment the line below and add the URL of the lesson site.
-# incubator_lesson_site: "put the URL of the lesson being taught here"
-#
-# For an Incubator workshop, uncomment the line below and add the URL of your pre-workshop survey
-# incubator_pre_survey: "put the URL of your pre-workshop survey here"
-#
-# For an Incubator workshop, uncomment the line below and add the URL of your post-workshop survey
-# incubator_post_survey: "put the URL of your post-workshop survey here"
-#
-#------------------------------------------------------------
+        const schedule = [
+            { time: "9:00 -- 9:10", session: "Opening Remarks" },
+            { time: "9:10 -- 9:40", session: "Invited Talk 1" },
+            { time: "9:40 -- 10:10", session: "Invited Talk 2" },
+            { time: "10:10 -- 10:40", session: "Coffee Break", type: "break" },
+            { time: "10:40 -- 11:40", session: "Oral Presentations (5 talks)" },
+            { time: "11:40 -- 13:00", session: "Lunch Break", type: "break" },
+            { time: "13:00 -- 13:30", session: "Invited Talk 3" },
+            { time: "13:30 -- 14:00", session: "Invited Talk 4" },
+            { time: "14:00 -- 14:40", session: "Coffee Break", type: "break" },
+            { time: "14:40 -- 15:10", session: "Invited Talk 5" },
+            { time: "15:10 -- 15:50", session: "Poster Session" },
+            { time: "15:50 -- 16:00", session: "Best Paper Awards & Closing" }
+        ];
 
-#------------------------------------------------------------
-# Generic settings (should not need to change).
-#------------------------------------------------------------
+        function App() {
+            const [activeTab, setActiveTab] = useState('overview');
+            const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-# This setting (kind) takes configurations from the styles
-# template. Please do not modify this. If you are teaching
-# a custom set of lessons or a single lesson, use a custom
-# schedule.
-kind: "workshop"
+            const scrollToSection = (id) => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                    setActiveTab(id);
+                    setIsMenuOpen(false);
+                }
+            };
 
-# Magic to make URLs resolve both locally and on GitHub.
-# See https://help.github.com/articles/repository-metadata-on-github-pages/.
-# Please don't change it: <USERNAME>/<PROJECT> is correct.
-repository: <USERNAME>/<PROJECT>
+            const NavLink = ({ id, label }) => (
+                <button 
+                    onClick={() => scrollToSection(id)}
+                    className={`px-4 py-2 font-medium transition-colors ${activeTab === id ? 'text-blue-600' : 'text-slate-600 hover:text-blue-500'}`}
+                >
+                    {label}
+                </button>
+            );
 
-# Email address, no mailto:
-# (Don't change this -- the contact address for your workshop will be set
-# in the index.md file)
-email: "team@carpentries.org"
+            return (
+                <div className="min-h-screen flex flex-col">
+                    {/* Navigation */}
+                    <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex justify-between items-center h-16">
+                                <div className="flex-shrink-0 flex items-center gap-2 cursor-pointer" onClick={() => scrollToSection('hero')}>
+                                    <span className="font-bold text-lg text-slate-800 hidden sm:block">AIMS@ICLR2026</span>
+                                </div>
+                                
+                                {/* Desktop Menu */}
+                                <div className="hidden md:flex space-x-1">
+                                    <NavLink id="overview" label="Overview" />
+                                    <NavLink id="cfp" label="CFP" />
+                                    <NavLink id="guidelines" label="Guidelines" />
+                                    <NavLink id="schedule" label="Schedule" />
+                                    <NavLink id="speakers" label="Speakers" />
+                                    <NavLink id="organizers" label="Organizers" />
+                                    <NavLink id="sponsor" label="Sponsor" />
+                                </div>
 
-# Sites.
-amy_site: "https://amy.carpentries.org"
-carpentries_github: "https://github.com/carpentries"
-carpentries_pages: "https://carpentries.github.io"
-carpentries_site: "https://carpentries.org/"
-dc_site: "https://datacarpentry.org"
-example_repo: "https://github.com/carpentries/lesson-example"
-example_site: "https://carpentries.github.io/lesson-example"
-incubator: "https://carpentries-incubator.org/"
-lc_site: "https://librarycarpentry.org/"
-swc_github: "https://github.com/swcarpentry"
-swc_pages: "https://swcarpentry.github.io"
-swc_site: "https://software-carpentry.org"
-template_repo: "https://github.com/carpentries/styles"
-training_site: "https://carpentries.github.io/instructor-training"
-workshop_repo: "https://github.com/carpentries/workshop-template"
-workshop_site: "https://carpentries.github.io/workshop-template"
-cc_by_human: "https://creativecommons.org/licenses/by/4.0/"
+                                {/* Mobile Menu Button */}
+                                <div className="md:hidden">
+                                    <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="p-2 text-slate-600">
+                                        {isMenuOpen ? <XIcon /> : <MenuIcon />}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {/* Mobile Menu */}
+                        {isMenuOpen && (
+                            <div className="md:hidden bg-white border-b border-slate-200">
+                                <div className="flex flex-col p-4 space-y-2">
+                                    <NavLink id="overview" label="Overview" />
+                                    <NavLink id="cfp" label="Call for Papers" />
+                                    <NavLink id="guidelines" label="Submission Guidelines" />
+                                    <NavLink id="schedule" label="Schedule" />
+                                    <NavLink id="speakers" label="Speakers" />
+                                    <NavLink id="organizers" label="Organizers" />
+                                    <NavLink id="sponsor" label="Sponsor" />
+                                </div>
+                            </div>
+                        )}
+                    </nav>
 
-# Surveys.
-pre_survey: "https://carpentries.typeform.com/to/wi32rS?slug="
-post_survey: "https://carpentries.typeform.com/to/UgVdRQ?slug="
+                    {/* Hero Section with Blurred Background Image */}
+                    <header id="hero" className="relative py-28 px-4 overflow-hidden bg-slate-900 text-white">
+                        
+                        {/* 1. Background Image Container */}
+                        <div className="absolute inset-0 z-0">
+                            {/* TODO: Replace src below with your local image (e.g., './images/hero-bg.jpg') */}
+                            <img 
+                                src='./rio-de-janeiro.jpg' 
+                                alt="Conference Background" 
+                                className="w-full h-full object-cover filter blur-sm scale-110 opacity-60" 
+                            />
+                            {/* Overlay to ensure text readability */}
+                            <div className="absolute inset-0 bg-black/60"></div>
+                        </div>
 
-# Start time in minutes (0 to be clock-independent, 540 to show a start at 09:00 am).
-start_time: 0
+                        {/* Content (z-10 puts it above the background) */}
+                        <div className="relative z-10 max-w-5xl mx-auto text-center">
+                            <h1 className="text-3xl md:text-5xl font-bold mb-6 leading-tight drop-shadow-md">
+                                AI for Mechanism Design and Strategic Decision Making
+                            </h1>
+                            
+                            <div className="flex flex-col md:flex-row justify-center items-center gap-6 mb-10">
+                                <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20">
+                                    <CalendarIcon />
+                                    <span>TBD, 2026</span>
+                                </div>
+                                <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20">
+                                    <MapPinIcon />
+                                    <span>ICLR 2026 Workshop</span>
+                                </div>
+                            </div>
 
-# Specify that things in the episodes collection should be output.
-collections:
-  episodes:
-    output: true
-    permalink: /:path/index.html
-  extras:
-    output: true
-    permalink: /:path/index.html
+                            <a href="https://openreview.net" target="_blank" className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-all transform hover:scale-105 shadow-lg inline-block border border-blue-400">
+                                Submit via OpenReview
+                            </a>
+                        </div>
+                    </header>
 
-# Set the default layout for things in the episodes collection.
-defaults:
-  - values:
-      root: .
-      layout: page
-  - scope:
-      path: ""
-      type: episodes
-    values:
-      root: ..
-      layout: episode
-  - scope:
-      path: ""
-      type: extras
-    values:
-      root: ..
-      layout: page
+                    <main className="flex-grow">
+                        
+                        {/* Overview */}
+                        <section id="overview" className="py-16 px-4 max-w-5xl mx-auto">
+                            <h2 className="text-3xl font-bold text-slate-900 mb-8 border-l-4 border-blue-600 pl-4">Workshop Summary</h2>
+                            <div className="prose prose-lg text-slate-600 text-justify">
+                                <p className="mb-4">
+                                    Mechanism Design (MD) and Strategic Decision Making (SDM) are foundational pillars of economic theory with growing relevance to computer science and multi-agent systems. 
+                                    <strong> MD and SDM are profoundly interconnected</strong>: mechanism designers must anticipate strategic behaviors, while agents continuously adapt their strategies in response to mechanisms.
+                                </p>
+                                <p className="mb-4">
+                                    Recent advances in AI, including foundation models and generative AI, are introducing novel methodologies that enhance and redefine these fields. 
+                                    Modern data-driven techniques like multi-agent reinforcement learning (MARL) and differentiable economics offer greater scalability in complex environments.
+                                </p>
+                                <p>
+                                    This workshop aims to serve as a premier venue to <strong>catalyze</strong> interdisciplinary research. We aim to <strong>bridge</strong> distinct research communities by bringing together experts from machine learning, economics, theoretical computer science, and operations research.
+                                </p>
+                            </div>
+                        </section>
 
-# Files and directories that are not to be copied.
-exclude:
-  - Makefile
-  - bin/
-  - .Rproj.user/
-  - .vendor/
-  - vendor/
-  - .docker-vendor/
+                        {/* Call for Papers */}
+                        <section id="cfp" className="py-16 px-4 bg-white border-y border-slate-100">
+                            <div className="max-w-5xl mx-auto">
+                                <h2 className="text-3xl font-bold text-slate-900 mb-8 border-l-4 border-blue-600 pl-4">Call for Papers</h2>
+                                <p className="mb-8 text-lg text-slate-600">
+                                    We invite submissions on how modern AI can <strong>redefine, extend, or automate</strong> core problems in Mechanism Design and Strategic Decision Making.
+                                </p>
 
-# Turn on built-in syntax highlighting.
-highlighter: rouge
+                                <div className="grid md:grid-cols-2 gap-8 mb-12">
+                                    <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                                        <h3 className="text-xl font-bold text-blue-900 mb-4 flex items-center gap-2"><ChevronRight/> AI for Mechanism Design</h3>
+                                        <ul className="list-disc ml-5 space-y-2 text-slate-700">
+                                            <li>Discovering optimal, robust, and adaptive mechanisms (auctions, matching, voting).</li>
+                                            <li>Automating validation of theoretical properties.</li>
+                                            <li>Extending classical mechanisms to NLP settings.</li>
+                                            <li>Interpretability and transparency of mechanisms.</li>
+                                        </ul>
+                                    </div>
+
+                                    <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                                        <h3 className="text-xl font-bold text-blue-900 mb-4 flex items-center gap-2"><ChevronRight/> AI for Strategic Decision Making</h3>
+                                        <ul className="list-disc ml-5 space-y-2 text-slate-700">
+                                            <li>Assisting strategic decisions in complex environments.</li>
+                                            <li>Characterizing dynamics and equilibria in MAS.</li>
+                                            <li>Improving human-machine collaboration.</li>
+                                        </ul>
+                                    </div>
+
+                                    <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                                        <h3 className="text-xl font-bold text-blue-900 mb-4 flex items-center gap-2"><ChevronRight/> Theory, Ethics, & Impact</h3>
+                                        <ul className="list-disc ml-5 space-y-2 text-slate-700">
+                                            <li>Formal models of AI agent interaction.</li>
+                                            <li>Analyses of efficiency, fairness, robustness.</li>
+                                            <li>Policy and governance frameworks.</li>
+                                        </ul>
+                                    </div>
+
+                                    <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                                        <h3 className="text-xl font-bold text-blue-900 mb-4 flex items-center gap-2"><ChevronRight/> Applications & Case Studies</h3>
+                                        <ul className="list-disc ml-5 space-y-2 text-slate-700">
+                                            <li>Real-world deployments (adtech, cloud markets).</li>
+                                            <li>Benchmarks, datasets, and simulations.</li>
+                                            <li>Blueprints for integrating AI into SDM systems.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* Submission Guidelines */}
+                        <section id="guidelines" className="py-16 px-4 max-w-5xl mx-auto">
+                            <h2 className="text-3xl font-bold text-slate-900 mb-8 border-l-4 border-blue-600 pl-4">Submission Guidelines</h2>
+                            
+                            <div className="grid md:grid-cols-2 gap-8 mb-8">
+                                <div className="bg-blue-50 p-6 rounded-lg border border-blue-100">
+                                    <h3 className="font-bold text-xl text-blue-900 mb-2">Long Paper Track</h3>
+                                    <p className="text-slate-700">Up to <strong>9 pages</strong> + references.</p>
+                                    <p className="text-sm text-slate-600 mt-2">For novel theoretical results, algorithms, empirical studies, comprehensive surveys, or real-world applications.</p>
+                                </div>
+                                <div className="bg-blue-50 p-6 rounded-lg border border-blue-100">
+                                    <h3 className="font-bold text-xl text-blue-900 mb-2">Short Paper Track</h3>
+                                    <p className="text-slate-700">Up to <strong>4 pages</strong> + references.</p>
+                                    <p className="text-sm text-slate-600 mt-2">For unpublished ideas, modest theoretical results, follow-up experiments, or fresh perspectives.</p>
+                                </div>
+                            </div>
+
+                            <div className="bg-slate-50 p-6 rounded-lg border border-slate-200">
+                                <h4 className="font-bold text-slate-900 mb-2">Important Information</h4>
+                                <ul className="list-disc ml-5 space-y-2 text-slate-700">
+                                    <li><strong>Review Process:</strong> Double-blind, at least three reviews per paper.</li>
+                                    <li><strong>Publication:</strong> All accepted papers are <strong>non-archival</strong> and will be featured on the website.</li>
+                                    <li><strong>Presentations:</strong> Selected <strong>Long Papers</strong> will be Oral Presentations. Others will be Posters.</li>
+                                    <li><strong>Awards:</strong> Best Long Paper, Best Short Paper and Best Poster awards will be presented.</li>
+                                </ul>
+                            </div>
+                        </section>
+
+                        {/* Schedule */}
+                        <section id="schedule" className="py-16 px-4 bg-white border-y border-slate-100">
+                            <div className="max-w-4xl mx-auto">
+                                <h2 className="text-3xl font-bold text-slate-900 mb-8 border-l-4 border-blue-600 pl-4">Tentative Schedule</h2>
+                                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                                    <table className="min-w-full divide-y divide-slate-300">
+                                        <thead className="bg-slate-50">
+                                            <tr>
+                                                <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-slate-900 sm:pl-6">Time</th>
+                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-slate-900">Session</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-200 bg-white">
+                                            {schedule.map((slot, index) => (
+                                                <tr key={index} className={slot.type === 'break' ? 'bg-orange-50' : ''}>
+                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-slate-900 sm:pl-6">{slot.time}</td>
+                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-slate-500">
+                                                        {slot.session} 
+                                                        {slot.type === 'break' && <span className="ml-2 inline-flex items-center rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-800">Break</span>}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p className="mt-4 text-sm text-slate-500 italic">Note: Schedule may be adjusted to accommodate two poster sessions if submission volume is high.</p>
+                            </div>
+                        </section>
+
+                        {/* Speakers with Photos */}
+                        <section id="speakers" className="py-16 px-4 max-w-5xl mx-auto">
+                            <h2 className="text-3xl font-bold text-slate-900 mb-8 border-l-4 border-blue-600 pl-4">Invited Speakers</h2>
+                            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {speakers.map((speaker, idx) => (
+                                    <div key={idx} className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+                                        <div className="flex items-center gap-4 mb-4">
+                                            {/* Photo Placeholder */}
+                                            <img 
+                                                src={speaker.image} 
+                                                alt={speaker.name} 
+                                                className="h-16 w-16 rounded-full object-cover bg-slate-200 border border-slate-300"
+                                            />
+                                            <div>
+                                                <h3 className="font-bold text-lg text-slate-900 leading-tight">{speaker.name}</h3>
+                                                <p className="text-blue-600 text-sm font-medium">{speaker.affiliation}</p>
+                                            </div>
+                                        </div>
+                                        <p className="text-slate-600 text-sm leading-relaxed">{speaker.bio}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+
+                        {/* Organizers with Photos */}
+                        <section id="organizers" className="py-16 px-4 bg-slate-50 border-t border-slate-200">
+                            <div className="max-w-6xl mx-auto">
+                                <h2 className="text-3xl font-bold text-slate-900 mb-8 border-l-4 border-blue-600 pl-4">Organizing Committee</h2>
+                                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                    {organizers.map((org, idx) => (
+                                        <div key={idx} className="bg-white p-5 rounded-lg border border-slate-200 text-center hover:shadow-sm transition-shadow">
+                                            {/* Photo Placeholder */}
+                                            <div className="mb-4 flex justify-center">
+                                                <img 
+                                                    src={org.image} 
+                                                    alt={org.name} 
+                                                    className="h-24 w-24 rounded-full object-cover bg-slate-100 border border-slate-200"
+                                                />
+                                            </div>
+                                            <h3 className="font-bold text-slate-900">{org.name}</h3>
+                                            <p className="text-xs uppercase tracking-wide text-slate-500 mt-1">{org.affiliation}</p>
+                                            <p className="text-xs text-blue-600 mt-1">{org.role}</p>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <div className="mt-12">
+                                    <h3 className="text-xl font-bold text-slate-900 mb-6">Program Committee</h3>
+                                    <div className="columns-2 md:columns-3 lg:columns-4 gap-4">
+                                        {pcMembers.map((member, idx) => (
+                                            <div key={idx} className="break-inside-avoid mb-2 text-sm text-slate-600">
+                                                {member}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* Sponsor */}
+                        <section id="sponsor" className="py-16 px-4 bg-white">
+                            <div className="max-w-4xl mx-auto text-center">
+                                <h2 className="text-2xl font-bold text-slate-900 mb-8">Sponsor</h2>
+                                <p className="text-slate-600 mb-8">We gratefully acknowledge the support of our sponsor.</p>
+                                <div className="flex justify-center items-center gap-12 flex-wrap grayscale opacity-80 hover:grayscale-0 hover:opacity-100 transition-all">
+                                    {/* Placeholders for logos */}
+                                    <div className="text-2xl font-bold text-orange-500 flex items-center gap-2">
+                                        <div className="h-10 w-10 bg-orange-500 rounded-md"></div> Alibaba Group
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* Diversity & Access (Extra section based on proposal text) */}
+                        <section className="py-12 px-4 bg-slate-900 text-slate-300 text-sm">
+                            <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-8">
+                                <div>
+                                    <h4 className="font-bold text-white mb-2">Diversity Commitment</h4>
+                                    <p>We are deeply committed to fostering a diverse, inclusive, and globally representative workshop.</p>
+                                </div>
+                                <div>
+                                    <h4 className="font-bold text-white mb-2">Virtual Access</h4>
+                                    <p>All invited talks and oral presentations will be professionally recorded and made publicly available. </p>
+                                </div>
+                            </div>
+                        </section>
+
+                    </main>
+
+                    <footer className="bg-slate-950 text-slate-400 py-8 text-center text-sm">
+                        <p>&copy; 2026 MD & SDM Workshop Organizers. All rights reserved.</p>
+                        <p className="mt-2">Workshop at ICLR 2026.</p>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
